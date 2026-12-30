@@ -1,0 +1,62 @@
+=== 0. Key derived numbers ===
+outlet D 66.0 mm, disc R 39.09 mm, pivot offset P 60.0 mm, swing 89.0 deg
+plate top Z -0.90 (gap to rim 0.9), servo gear face Z -0.40, shelf top Z 8.10, cloned hub h 4.70 (socket 2.7 deep, 20T)
+
+=== 1. Hopper volume ===
+usable (rim -> top edge, no lid): 400.3 mL   [req >= 300]  PASS
+(10 mm below the top edge: 350.1 mL);  90 g kibble at 0.35-0.45 g/mL = 200-257 mL
+
+=== 2. Interference sweep (every 5 deg, alpha 0 = closed, + = opening) ===
+ alpha | gate^body  gate^servo  gate^pin
+     0 |    0.000     0.000     0.000
+     5 |    0.000     0.000     0.000
+    10 |    0.000     0.000     0.000
+    15 |    0.000     0.000     0.000
+    20 |    0.000     0.000     0.000
+    25 |    0.000     0.000     0.000
+    30 |    0.000     0.000     0.000
+    35 |    0.000     0.000     0.000
+    40 |    0.000     0.000     0.000
+    45 |    0.000     0.000     0.000
+    50 |    0.000     0.000     0.000
+    55 |    0.000     0.000     0.000
+    60 |    0.000     0.000     0.000
+    65 |    0.000     0.000     0.000
+    70 |    0.000     0.000     0.000
+    75 |    0.000     0.000     0.000
+    80 |    0.000     0.000     0.000
+    85 |    0.000     0.000     0.000
+    89 |    0.000     0.000     0.000
+    90 |    0.000     0.000     0.000
+max overlap volume across sweep: 0.0000 mm3  PASS
+stop pin: clearance at closed (0 deg) = 2.09 mm; at -2.0 deg = 0.000 mm (contact); at -3.0 deg the gate would overlap pin by 2.87 mm3 -> it stops.
+  firmware: set closed target 1-2 deg short of the pin, i.e. between 0 and +1 deg of overtravel.
+servo insertion path (slide in towards the wall at +12.7 mm, then drop 12.7 mm into the pocket): max interference 0.000 mm3  PASS   (straight vertical path is free up to +44 mm)
+gate hub top -> servo gear housing: 0.50 mm [req >= 0.5] PASS
+
+=== 3. Closed position ===
+disc overlap beyond outlet edge: nominal 6.09 mm, worst within +-2.0 deg = 4.00 mm [req >= 4]  PASS
+rim -> plate gap: 0.90 mm (plate top Z -0.90); min gate-body distance 0.90 mm [req 0.5-1.0]  PASS
+
+=== 4. Open position ===
+at 89.0 deg: disc edge clears outlet projection by 12.0 mm [req >= 3]  PASS   (3 mm is reached at 77.5 deg)
+drop path (outlet dia, 100 mm below rim) intersections [mm3]: gate(open) 0.000, servo 0.000, stop pin 0.000, body 0.000  PASS
+stop pin distance from outlet axis: 41.2 mm (outlet radius 33.0)
+
+=== 5. Mesh checks (print orientation STLs in out/) ===
+ part                  watertight  bodies  vol[cm3]  min-wall p1/min [mm]  overhang>45deg area [mm2] (excl. bed)
+ funnel_body           True            1     60.40   1.10/ 1.10              29.4  (z 0.1-7.9)
+ gate_arm              True            1      9.41   0.08/ 0.08             131.2  (z 0.2-3.8)
+ stop_pin              True            1      0.07   2.80/ 2.80               0.0  (-)
+ servo_shim            True            2      0.06   0.60/ 0.60               0.0  (-)
+  notes: min-wall p1 is the 1st percentile of local thickness (tiny values come from
+  chamfer/fillet tips and text). Overhang faces above are listed in section 5b.
+
+--- 5b. What the >45deg overhang faces are ---
+ funnel_body: [9.6 mm2 @ z 0.0-2.3, span 4.9x2.0] [8.6 mm2 @ z 0.0-2.3, span 4.9x2.0] [7.1 mm2 @ z 7.9-7.9, span 3.0x3.0] [4.1 mm2 @ z 0.0-0.3, span 2.7x2.0]
+ gate_arm: [16.4 mm2 @ z 3.8-3.8, span 5.2x5.2] [13.4 mm2 @ z 2.4-2.4, span 5.2x5.2] [11.8 mm2 @ z 0.5-0.5, span 6.2x6.2] [0.8 mm2 @ z 0.0-0.6, span 0.6x1.9] [0.8 mm2 @ z 0.0-0.6, span 0.6x1.9] [0.8 mm2 @ z 0.0-0.6, span 0.6x1.9]
+
+=== 6. Servo fit (your measurements) ===
+pocket 12.30 x 23.00 mm for body 11.8 x 22.5 (clearance 0.25/side)
+pilot holes dia 1.7 at 27.6 mm spacing, centred on the body (servo flange hole dia 2.0)
+socket: cloned from MakerWorld 2358490 SingleArm V2 (CC0): 20 teeth, crest dia 4.0, root dia 5.1, depth 2.7 (orig 3.0, trimmed so it seats on the 3.2 mm spline), M2 hole 2.5, head recess 5.1 x 1.0

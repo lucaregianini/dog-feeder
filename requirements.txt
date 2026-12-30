@@ -1,0 +1,8 @@
+build123d
+trimesh
+manifold3d
+shapely
+rtree
+lxml
+matplotlib
+numpy

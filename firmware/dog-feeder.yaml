@@ -1,0 +1,153 @@
+# Board: ESP32-C3 Super Mini (Generic)
+# Definition: definitions/boards/esp32-c3-supermini/manifest.yaml
+#
+# Feeder v2, calibrated 2026-09-30 on the real servo:
+#   closed =    1   (disc centred under the opening)
+#   open   = -100   (disc fully clear)
+#   hard limit = 3  (2 past closed; the servo can never be driven further)
+
+substitutions:
+  gate_closed: "1"
+  gate_open: "-100"
+
+esphome:
+  name: dog-feeder
+  friendly_name: Dog Feeder
+  on_boot:
+    priority: -100
+    then:
+      - logger.log: "BOOT -> closing gate"
+      - script.execute:       # start closed
+          id: move_gate
+          pos: ${gate_closed}
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+logger:
+
+debug:
+  update_interval: 30s
+
+api:
+  encryption:
+    key: !secret dog_feeder_api_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  output_power: 8.5dB
+  power_save_mode: none
+  ap:
+    ssid: Dog Feeder Fallback Hotspot
+    password: !secret dog_feeder_fallback_password
+
+captive_portal:
+
+# ---------- Diagnostics ----------
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 30s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 30s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+
+# ---------- Servo ----------
+output:
+  - platform: ledc
+    id: servo_pwm
+    pin: GPIO4
+    frequency: 50Hz
+
+servo:
+  - id: gate
+    output: servo_pwm
+    min_level: 3%        # position -100 = OPEN
+    idle_level: 7.5%     # position 0
+    max_level: 7.635%    # HARD LIMIT = position 3 (closed + 2). Can't go further.
+    transition_length: 0s      # full force immediately (no slow stepping)
+    auto_detach_time: 3s       # keep pushing 3 s before letting go
+
+# ---------- Movement (every move goes through here) ----------
+script:
+  - id: move_gate
+    mode: restart
+    parameters:
+      pos: float
+    then:
+      - logger.log:
+          format: "move_gate -> %.0f"
+          args: [ 'pos' ]
+      - servo.write:
+          id: gate
+          level: !lambda |-
+            float p = pos;
+            if (p > 3) p = 3;          // never more than 2 past closed
+            if (p < -100) p = -100;
+            return p >= 0 ? p / 3.0f : p / 100.0f;
+
+  - id: dispense
+    mode: single   # ignores presses while already dispensing
+    then:
+      - logger.log: "DISPENSE start"
+      - script.execute:
+          id: move_gate
+          pos: ${gate_open}
+      - delay: 10s
+      - script.execute:
+          id: move_gate
+          pos: ${gate_closed}
+      # second close: re-energises the servo in case a piece of kibble
+      # stopped the first close (servo lets go after 3 s)
+      - delay: 4s
+      - script.execute:
+          id: move_gate
+          pos: ${gate_closed}
+      - logger.log: "DISPENSE done"
+
+button:
+  - platform: template
+    name: "Dispense"
+    on_press:
+      - logger.log: "Dispense button pressed"
+      - script.execute: dispense
+
+  - platform: template
+    name: "Open Gate"
+    on_press:
+      - logger.log: "Open button pressed"
+      - script.execute:
+          id: move_gate
+          pos: ${gate_open}
+
+  - platform: template
+    name: "Close Gate"
+    on_press:
+      - logger.log: "Close button pressed"
+      - script.execute:
+          id: move_gate
+          pos: ${gate_closed}
+
+number:
+  - platform: template
+    name: "Gate Test Position"
+    min_value: -100
+    max_value: 3
+    step: 1
+    optimistic: true
+    set_action:
+      - script.execute:
+          id: move_gate
+          pos: !lambda 'return x;'
