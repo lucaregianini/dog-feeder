@@ -1,12 +1,10 @@
+![The gate swings open, food drops into the bowl, and the gate closes](docs/images/hero.gif)
+
 # Dog feeder
 
-A wall-mounted, Home Assistant controlled dog feeder: a 3D-printed hopper with a gate that swings open under a €3 servo. The whole thing is modelled in Python, checked in Python and printed without supports.
+**A 3D-printed feeder on the wall that drops food into the bowl when you press a button on your phone.** It needs a printed hopper, a €3 motor and a tiny Wi-Fi board connected to Home Assistant.
 
-<p align="center">
-  <img src="docs/images/closed.png" width="49%" alt="Feeder with the gate closed under the hopper">
-  <img src="docs/images/open_from_below.png" width="49%" alt="Seen from below with the gate swung open">
-</p>
-<p align="center"><sub>Closed (left) and open, from below (right). The see-through column is the drop path that must stay clear.</sub></p>
+<sub>The animation uses the real 3D model. The bowl and food are added for illustration.</sub>
 
 ## How it works
 
@@ -19,7 +17,7 @@ A wall-mounted, Home Assistant controlled dog feeder: a 3D-printed hopper with a
 
 Pressing **Dispense** opens the gate, waits 10 seconds, closes it, then closes it again 4 seconds later in case a piece of kibble stopped the first attempt. The gate also closes itself every time the board boots.
 
-## Version 1 jammed
+## The first version jammed
 
 The first version had a 29 mm outlet. With 13 mm kibble, the pieces wedged into an arch and nothing came out.
 
@@ -31,7 +29,9 @@ The first version had a 29 mm outlet. With 13 mm kibble, the pieces wedged into 
 
 A bigger outlet needs a bigger gate, so v2 has a wider disc with ribs underneath and the servo moved further out. A later gate (v3) has its own parametric spline socket, because the v2 one printed too tight on the servo shaft.
 
-<p align="center"><img src="docs/images/v1_closed.png" width="45%" alt="Version 1, with a narrow outlet"> <img src="docs/images/section_outlet.png" width="50%" alt="Section through the v2 outlet and gate"></p>
+| Version 1: narrow outlet | Version 2: wide outlet |
+|---|---|
+| ![Version 1](docs/images/v1_closed.png) | ![Version 2](docs/images/closed.png) |
 
 ## Checked before printing
 
